@@ -155,7 +155,7 @@ def from_lk_log10(
     if isinstance(x, np.ndarray):
         r = 10 ** ((x + offset) / 10)
         return ensure_array_of_shape(r, x.shape)
-    return 10 ** ((x + offset) / 10)
+    return np.float64(10.0 ** ((float(x) + offset) / 10.0))
 
 def square_and_sum(a: Float2dArray) -> Float1dArray:
     """Compute the per-row sum-of-squares of a 2-D array
@@ -590,7 +590,7 @@ class TruePeakProcessor(BaseProcessor[NumChannelsT]):
         )
         self._t = self._tp_array['t']
         self._t[:] = np.arange(max_blocks) * gate_t
-        self._all_tp_values = self._tp_array['tp']
+        self._all_tp_values: np.ndarray[tuple[int, NumChannelsT], np.dtype[np.float64]] = self._tp_array['tp']
         self._all_tp_values[...] = NEG_INFINITY
         self._block_index = 0
 
