@@ -23,6 +23,7 @@ from .typeutils import (
     build_true_peak_array,
     ensure_array_of_shape,
     ensure_nd_array,
+    is_float64_array,
 )
 
 __all__ = ('BlockProcessor', 'TruePeakProcessor')
@@ -616,12 +617,10 @@ class TruePeakProcessor(BaseProcessor[NumChannelsT]):
     @property
     def current_peaks(self) -> np.ndarray[tuple[NumChannelsT], np.dtype[np.float64]]:
         """:term:`True Peak` values per channel from the last processing period"""
-        peaks: FloatArray[tuple[NumChannelsT]]
-        if self._block_index == 0:
-            peaks = self._all_tp_values[0]
-        else:
-            peaks = self.all_tp_values[-1]
-        return peaks
+        index = max(self._block_index - 1, 0)
+        peaks = ensure_nd_array(self._all_tp_values[index], 1)
+        assert is_float64_array(peaks)
+        return ensure_array_of_shape(peaks, (self.num_channels,))
 
     def __call__(self, samples: Float2dArray) -> None:
         self.process(samples)
