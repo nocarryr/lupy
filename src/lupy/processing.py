@@ -3,7 +3,7 @@ from __future__ import annotations
 import bisect
 import math
 from abc import ABC, abstractmethod
-from typing import Generic, Self, cast, overload
+from typing import Generic, Self, overload
 
 import numpy as np
 
@@ -23,6 +23,7 @@ from .typeutils import (
     build_true_peak_array,
     ensure_array_of_shape,
     ensure_nd_array,
+    is_float64_array,
 )
 
 __all__ = ('BlockProcessor', 'TruePeakProcessor')
@@ -617,11 +618,9 @@ class TruePeakProcessor(BaseProcessor[NumChannelsT]):
     def current_peaks(self) -> np.ndarray[tuple[NumChannelsT], np.dtype[np.float64]]:
         """:term:`True Peak` values per channel from the last processing period"""
         index = max(self._block_index - 1, 0)
-        peaks = cast(
-            FloatArray[tuple[NumChannelsT]],
-            self._all_tp_values[index],
-        )
-        return peaks
+        peaks = ensure_nd_array(self._all_tp_values[index], 1)
+        assert is_float64_array(peaks)
+        return ensure_array_of_shape(peaks, (self.num_channels,))
 
     def __call__(self, samples: Float2dArray) -> None:
         self.process(samples)
